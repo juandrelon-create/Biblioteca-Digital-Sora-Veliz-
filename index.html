@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Catálogo - Biblioteca Digital</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f1724; /* deep navy */
+      --card:#0b1220;
+      --muted:#9aa4b2;
+      --accent:#9b7cf5;
+      --glass: rgba(255,255,255,0.04);
+      --card-radius:18px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,Segoe UI,Roboto,-apple-system,"Helvetica Neue",Arial;
+      background: linear-gradient(180deg, #071029 0%, #071822 60%);
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:32px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .wrap{
+      width:100%;
+      max-width:920px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:22px;
+      padding:28px;
+      box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+      backdrop-filter: blur(6px);
+    }
+    header{
+      display:flex;
+      gap:16px;
+      align-items:center;
+      margin-bottom:18px;
+    }
+    .logo{
+      width:72px;height:72px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#5dd1ff);
+      display:grid;place-items:center;font-weight:800;color:#061021;font-size:22px;box-shadow:0 6px 18px rgba(155,124,245,0.16);
+    }
+    .title{
+      line-height:1;
+    }
+    .title h1{font-size:20px;margin:0;font-weight:700}
+    .title p{margin:2px 0 0;color:var(--muted);font-size:13px}
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill, minmax(240px,1fr));
+      gap:16px;
+      margin-top:18px;
+    }
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:var(--card-radius);
+      padding:14px;
+      min-height:120px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      border:1px solid rgba(255,255,255,0.03);
+      transition:transform .18s ease, box-shadow .18s ease;
+    }
+    .card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(2,6,23,0.5)}
+    .book-title{font-weight:700;font-size:14px;letter-spacing:0.2px}
+    .book-sub{font-size:12px;color:var(--muted);margin-top:6px}
+    .controls{display:flex;gap:8px;align-items:center;margin-top:12px}
+    .btn{
+      padding:8px 12px;border-radius:10px;border:0;background:var(--glass);color:var(--muted);font-weight:600;font-size:13px;cursor:pointer;backdrop-filter: blur(4px);
+    }
+    .btn.primary{background:linear-gradient(90deg,var(--accent),#5dd1ff);color:#061021}
+    .btn:active{transform:translateY(1px)}
+
+    footer{margin-top:18px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;align-items:center}
+
+    /* search */
+    .tools{display:flex;gap:10px;align-items:center;margin-left:auto}
+    .search{background:rgba(255,255,255,0.02);border-radius:12px;padding:8px 12px;border:1px solid rgba(255,255,255,0.03);display:flex;gap:8px;align-items:center}
+    .search input{background:transparent;border:0;outline:none;color:inherit;font-size:13px}
+
+    /* responsive tweaks */
+    @media (max-width:520px){
+      body{padding:18px}
+      .logo{width:56px;height:56px;font-size:18px}
+      .wrap{padding:18px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="logo">BIB</div>
+      <div class="title">
+        <h1>Catálogo — Biblioteca Digital</h1>
+        <p>Accede a tus recursos. Haz clic en una tarjeta para abrir el enlace.</p>
+      </div>
+
+      <div class="tools">
+        <div class="search" title="Buscar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/><circle cx="11" cy="11" r="6.2" stroke="currentColor" stroke-width="1.6" opacity="0.9"/></svg>
+          <input id="search" placeholder="Buscar título..." />
+        </div>
+        <button class="btn" id="showAll">Mostrar todos</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="grid" id="grid">
+        <!-- Cards injected by JS -->
+      </div>
+
+      <footer>
+        <div>Diseñado como biblioteca digital • Linktree-style</div>
+        <div class="credits">Exportar: <button class="btn" id="exportHtml">HTML</button> <button class="btn" id="exportPdf">PDF</button></div>
+      </footer>
+    </main>
+  </div>
+
+  <template id="cardTpl">
+    <div class="card">
+      <div>
+        <div class="book-title"></div>
+        <div class="book-sub"></div>
+      </div>
+      <div class="controls">
+        <a class="btn primary" target="_blank" rel="noopener noreferrer">Abrir</a>
+        <button class="btn btnCopy">Copiar enlace</button>
+      </div>
+    </div>
+  </template>
+
+  <script>
+    // Datos importados (lista creada a partir del archivo proporcionado)
+    const items = [
+      {title: "COMIDAS SALUDABLES", url: "https://go.hotmart.com/O102272783F"},
+      {title: "PLANEJAMENTO PORTUGAL", url: "https://go.hotmart.com/R102272493P"},
+      {title: "21 HABITOS", url: "https://go.hotmart.com/U102272774G"},
+      {title: "ANSIEDAD", url: "https://go.hotmart.com/K102272934C"},
+      {title: "FE", url: "https://go.hotmart.com/O102272964E"},
+      {title: "CHECKLIST", url: "https://go.hotmart.com/J102272794N"},
+      {title: "VENDAS", url: "https://go.hotmart.com/S102272475J"},
+      {title: "COZINHAR", url: "https://go.hotmart.com/D102272510K"},
+      {title: "CUENTOS", url: "https://go.hotmart.com/W102272765O"},
+      {title: "TRADING", url: "https://go.hotmart.com/E102272598I"},
+      {title: "GRATITUD", url: "https://go.hotmart.com/L102272757H"},
+      {title: "ARTE", url: "https://go.hotmart.com/L102272907E"}
+    ];
+
+    const grid = document.getElementById('grid');
+    const tpl = document.getElementById('cardTpl');
+
+    function render(list){
+      grid.innerHTML = '';
+      list.forEach(item => {
+        const el = tpl.content.cloneNode(true);
+        el.querySelector('.book-title').textContent = item.title;
+        el.querySelector('.book-sub').textContent = item.url;
+        const link = el.querySelector('a');
+        link.href = item.url;
+        link.textContent = 'Abrir';
+        el.querySelector('.btnCopy').addEventListener('click', ()=>{
+          navigator.clipboard?.writeText(item.url).then(()=>{
+            const original = document.activeElement;
+            alert('Enlace copiado al portapapeles:\n'+item.url);
+            if(original) original.focus();
+          }).catch(()=>{ alert('No se pudo copiar. Selecciona y copia manualmente.'); });
+        });
+        // open card when clicking anywhere on the card (except buttons)
+        const card = el.querySelector('.card');
+        card.addEventListener('click', (ev)=>{
+          if(ev.target.closest('.btn') || ev.target.tagName.toLowerCase() === 'a') return;
+          window.open(item.url, '_blank');
+        });
+        grid.appendChild(el);
+      });
+    }
+
+    render(items);
+
+    // Search
+    document.getElementById('search').addEventListener('input', (e)=>{
+      const q = e.target.value.trim().toLowerCase();
+      if(!q) return render(items);
+      const filtered = items.filter(it => it.title.toLowerCase().includes(q) || it.url.toLowerCase().includes(q));
+      render(filtered);
+    });
+
+    document.getElementById('showAll').addEventListener('click', ()=>{ document.getElementById('search').value=''; render(items); });
+
+    // Exports (HTML download, simple)
+    document.getElementById('exportHtml').addEventListener('click', ()=>{
+      const blob = new Blob([document.documentElement.outerHTML], {type:'text/html'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'catalogo_biblioteca.html'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // Export PDF (uses print dialog)
+    document.getElementById('exportPdf').addEventListener('click', ()=>{
+      window.print();
+    });
+
+    // small UX: prevent card click when clicking buttons
+    document.addEventListener('click', function(e){ if(e.target.classList && e.target.classList.contains('btn')) e.stopPropagation(); }, true);
+  </script>
+</body>
+</html>
